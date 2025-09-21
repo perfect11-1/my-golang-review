@@ -1,0 +1,182 @@
+{{define "content"}}
+<div class="row">
+    <!-- 主要内容区域 -->
+    <div class="col-lg-8">
+        <!-- 轮播图 -->
+        <div id="featuredCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                {{range $index, $post := .FeaturedPosts}}
+                <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="{{$index}}" 
+                        {{if eq $index 0}}class="active"{{end}}></button>
+                {{end}}
+            </div>
+            <div class="carousel-inner">
+                {{range $index, $post := .FeaturedPosts}}
+                <div class="carousel-item {{if eq $index 0}}active{{end}}">
+                    <div class="card bg-dark text-white">
+                        <div class="card-img-overlay d-flex flex-column justify-content-end">
+                            <h5 class="card-title">{{$post.Title}}</h5>
+                            <p class="card-text">{{$post.Excerpt}}</p>
+                            <p class="card-text">
+                                <small>
+                                    <i class="fas fa-user"></i> {{$post.Author.Username}} |
+                                    <i class="fas fa-calendar"></i> {{$post.CreatedAt.Format "2006-01-02"}} |
+                                    <i class="fas fa-eye"></i> {{$post.ViewCount}}
+                                </small>
+                            </p>
+                            <a href="/posts/{{$post.ID}}" class="btn btn-primary">阅读更多</a>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+
+        <!-- 最新文章 -->
+        <h2 class="mb-3">
+            <i class="fas fa-newspaper"></i> 最新文章
+        </h2>
+        <div class="row">
+            {{range .LatestPosts}}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <a href="/posts/{{.ID}}" class="text-decoration-none">{{.Title}}</a>
+                        </h5>
+                        <p class="card-text text-muted">{{.Excerpt}}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="fas fa-user"></i> {{.Author.Username}}
+                            </small>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar"></i> {{.CreatedAt.Format "01-02"}}
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between">
+                            <span class="badge bg-secondary">{{.Category.Name}}</span>
+                            <div>
+                                <small class="text-muted">
+                                    <i class="fas fa-eye"></i> {{.ViewCount}} |
+                                    <i class="fas fa-heart"></i> {{.LikeCount}}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+        </div>
+
+        <!-- 分页 -->
+        <nav aria-label="文章分页">
+            <ul class="pagination justify-content-center">
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">首页</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{.PrevPage}}">上一页</a>
+                </li>
+                <li class="page-item active">
+                    <span class="page-link">{{.CurrentPage}}</span>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{.NextPage}}">下一页</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{.TotalPages}}">末页</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div class="col-lg-4">
+        <!-- 搜索框 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-search"></i> 搜索文章
+            </div>
+            <div class="card-body">
+                <form action="/search" method="GET">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" placeholder="输入关键词...">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 热门文章 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-fire"></i> 热门文章
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    {{range .PopularPosts}}
+                    <li class="mb-2">
+                        <a href="/posts/{{.ID}}" class="text-decoration-none">{{.Title}}</a>
+                        <small class="text-muted d-block">
+                            <i class="fas fa-eye"></i> {{.ViewCount}} 次浏览
+                        </small>
+                    </li>
+                    {{end}}
+                </ul>
+            </div>
+        </div>
+
+        <!-- 分类 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-folder"></i> 文章分类
+            </div>
+            <div class="card-body">
+                {{range .Categories}}
+                <a href="/categories/{{.ID}}" class="badge bg-primary me-1 mb-1 text-decoration-none">
+                    {{.Name}} ({{.PostCount}})
+                </a>
+                {{end}}
+            </div>
+        </div>
+
+        <!-- 标签云 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-tags"></i> 标签云
+            </div>
+            <div class="card-body">
+                {{range .Tags}}
+                <a href="/tags/{{.ID}}" class="badge bg-outline-secondary me-1 mb-1 text-decoration-none">
+                    {{.Name}}
+                </a>
+                {{end}}
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> 网站统计
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-newspaper"></i> 文章总数: {{.Stats.TotalPosts}}</li>
+                    <li><i class="fas fa-users"></i> 用户总数: {{.Stats.TotalUsers}}</li>
+                    <li><i class="fas fa-comments"></i> 评论总数: {{.Stats.TotalComments}}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
